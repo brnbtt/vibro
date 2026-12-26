@@ -1,0 +1,81 @@
+[package]
+name = "vibro"
+version = "0.3.0"
+edition = "2024"
+description = "Feel your game's sound through a DualSense."
+license = "MIT"
+publish = false
+
+[features]
+# Pretends to be installed and playing, for pictures of the window. See src/demo.rs.
+demo = []
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+raw-window-handle = "0.6"
+winreg = "0.56"
+miniz_oxide = "0.9"
+
+# COM audio interfaces; everything else goes through windows-sys.
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+]
+
+# The `#[implement]` macro of `windows` refers to it by name.
+[dependencies.windows-core]
+version = "0.62"
+
+[dependencies.windows-sys]
+version = "0.61"
+features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+# For the timing test in examples/padtest.rs.
+[dev-dependencies.windows-sys]
+version = "0.61"
+features = ["Win32_System_Performance"]
+
+[build-dependencies]
+miniz_oxide = "0.9"
+winresource = "0.1.34"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Mostly UI code: optimise it for size. vibro itself keeps opt-level 3, since the engine runs on
+# every sample of the game's sound.
+[profile.release.package."*"]
+opt-level = "s"
